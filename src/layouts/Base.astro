@@ -1,7 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
-import LlmNotes from '../components/LlmNotes.astro';
 
 interface Props {
   title: string;
@@ -76,8 +75,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <div class="stage">
       <slot />
     </div>
-
-    <LlmNotes />
 
     <script>
       import '../scripts/cyclorama.js';
