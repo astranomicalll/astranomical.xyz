@@ -16,10 +16,10 @@ const description =
     </div>
 
     <div class="masthead__body">
-      <h1 class="masthead__title reveal">
+      <h1 class="masthead__title">
         <span>Genius</span><span>Society</span>
       </h1>
-      <p class="masthead__lede reveal" data-delay="140">
+      <p class="masthead__lede">
         Membership is neither sought nor applied for. It is recognised,
         immutably, by the Simulated Universe. The house lights are down. What
         follows is a cue stack, run once, from blackout to full day.
@@ -35,7 +35,7 @@ const description =
   <!-- ══ ON INTELLIGENCE ════════════════════════════════════════ -->
   <section class="manifesto" aria-labelledby="manifesto-label">
     <p class="field-label" id="manifesto-label">On intelligence</p>
-    <p class="manifesto__text reveal">
+    <p class="manifesto__text">
       Genius is not a gift. It is <em>a verdict</em> handed down by the cosmos
       itself.
     </p>
@@ -43,7 +43,7 @@ const description =
 
   <main id="cue-stack">
     {
-      cues.map((m) => (
+      cues.map((m, i) => (
         <section
           class={`cue${m.held ? ' cue--held' : ''}`}
           id={`cue-${m.no}`}
@@ -52,13 +52,13 @@ const description =
         >
           <div class="cue__head">
             <p class="readout">
-              Cue {m.no} &middot; {m.time} &middot; {m.state}
+              Cue {m.no} &middot; <span data-time={m.time} data-from={cues[i - 1]?.time ?? '05:00:00'}>{m.time}</span> &middot; {m.state}
             </p>
             <p class="readout readout--dim">{m.path}</p>
           </div>
 
           <div>
-            <h2 class="cue__name reveal" id={`name-${m.id}`}>
+            <h2 class="cue__name" id={`name-${m.id}`}>
               <a
                 class="namelink"
                 href={`/archive/genius-society/cue/${m.no}/`}
@@ -77,7 +77,7 @@ const description =
           )}
 
           <div class="cue__grid">
-            <div class="reveal" data-delay="120">
+            <div>
               <p class="cue__bio">{m.bio}</p>
               {m.quote && (
                 <p class="cue__quote" style="margin-top:2.5rem">
@@ -91,7 +91,7 @@ const description =
               )}
             </div>
 
-            <dl class="plot reveal" data-delay="220">
+            <dl class="plot">
               <div class="plot__row">
                 <dt class="field-label">
                   {m.status === 'Deceased' ? 'Nature' : 'Element'}
@@ -108,11 +108,12 @@ const description =
                 <dt class="field-label">Standing</dt>
                 <dd class="plot__val">{m.status}</dd>
               </div>
-              <div class="plot__row">
+              <div class="plot__row plot__row--channel" data-held={String(!!m.held)}>
                 <dt class="field-label">Channel</dt>
                 <dd class="plot__val">
                   {m.held ? '00 %' : '100 %'}
                 </dd>
+                <i class={`fader${m.held ? ' fader--held' : ''}`} aria-hidden="true" />
               </div>
             </dl>
           </div>
@@ -141,7 +142,7 @@ const description =
           <tbody>
             {
               cues.map((m) => (
-                <tr>
+                <tr data-row={m.no}>
                   <td class="sheet__no">{m.no}</td>
                   <td>
                     <a class="sheet__name namelink" href={`/archive/genius-society/cue/${m.no}/`}>
@@ -164,6 +165,7 @@ const description =
 
   <!-- ══ CUE RAIL ═══════════════════════════════════════════════ -->
   <nav class="rail" aria-label="Cue stack">
+    <i class="rail__mark" aria-hidden="true"></i>
     <a class="rail__cue" href="#cue-00" aria-current="true">
       <span class="rail__no">00</span>
       <span class="rail__name">Blackout</span>
@@ -183,11 +185,8 @@ const description =
   </nav>
 
   <footer class="foot">
-    <p class="field-label">Genius Society &middot; Restricted Archive</p>
+    <p class="field-label"><a class="backlink" href="/archive/" data-astro-reload>Genius Society &middot; Restricted Archive</a></p>
     <p class="field-label">Intellect recognised. Never awarded.</p>
   </footer>
 </Base>
 
-<script>
-  import '../../../scripts/cyclorama.js';
-</script>

@@ -280,3 +280,10 @@ Two systems coexist. Section content uses a CSS `fadeUp` keyframe (28px rise, 0.
 - **Don't** bold a table header or a mono label — mono stays at weight 300–400 throughout.
 - **Don't** raise a card on hover with `transform: translateY`. Member cards are panels in a plane; lifting one breaks the ledger.
 - **Don't** go *smaller* than the current type floor. Body already sits at 0.68rem (≈10.9px) and labels at 0.55rem (≈8.8px), which is well under the 16px reading convention. The smallness is deliberate and the 1.9 line-height is what rescues it, but there is no headroom left — a rebuild should treat these as the minimum, and a bump toward 0.75rem body would cost the system nothing.
+
+## Motion in the archive (December 2026)
+
+- **GSAP runs the show, Motion runs the hardware.** Entrances and anything tied to scroll are GSAP (`src/scripts/stage.js`). Springs on things a visitor touches, the rail marker and the channel faders are Motion.
+- **Motion says what the cue says.** Letters are cut from the floor up, timecodes run on from the previous cue, faders rise to 100 %. A held cue takes a little light and loses it.
+- **Never blank.** Without JavaScript or with reduced motion, every page shows its finished state.
+- **Text stays readable in every cue.** Labels no smaller than 0.7rem (0.6rem in the phone rail), body about 0.9rem and up.

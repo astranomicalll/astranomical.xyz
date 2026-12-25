@@ -25,7 +25,7 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
 
     <header class="dossier__head">
       <p class="readout">
-        Cue {cue.no} &middot; {cue.time} &middot; {cue.state}
+        Cue {cue.no} &middot; <span data-time={cue.time} data-from={cues[cues.indexOf(cue) - 1]?.time ?? '05:00:00'}>{cue.time}</span> &middot; {cue.state}
       </p>
       <h1
         class={`dossier__name${cue.held ? ' dossier__name--held' : ''}`}
@@ -42,7 +42,7 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
     </header>
 
     <div class="dossier__grid">
-      <div class="reveal">
+      <div>
         <p class="cue__bio">{cue.bio}</p>
         {
           cue.quote && (
@@ -60,7 +60,7 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
         }
       </div>
 
-      <aside class="reveal" data-delay="140">
+      <aside>
         <dl class="plot">
           <div class="plot__row">
             <dt class="field-label">
@@ -82,9 +82,10 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
             <dt class="field-label">Cue state</dt>
             <dd class="plot__val">{cue.state}</dd>
           </div>
-          <div class="plot__row">
+          <div class="plot__row plot__row--channel" data-held={String(!!cue.held)}>
             <dt class="field-label">Channel</dt>
             <dd class="plot__val">{cue.held ? '00 %' : '100 %'}</dd>
+            <i class={`fader${cue.held ? ' fader--held' : ''}`} aria-hidden="true" />
           </div>
         </dl>
 

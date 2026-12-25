@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ninja</title>
+    <link rel="stylesheet" href="/archive/ninja/ninja.css">
+</head>
+<body>
+    <img src="/archive/ninja/ninja.png" alt="A streamer at a desk full of monitors" id="ninja">
+    <script>
+      import { gsap } from 'gsap';
+      import { animate, press } from 'motion';
+
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // GSAP throws the picture in; Motion lets it lean towards the pointer and squash when pressed
+        const pic = document.getElementById('ninja')!;
+        gsap.from(pic, { xPercent: -160, rotation: -720, duration: 1.1, ease: 'power4.out', clearProps: 'transform', onComplete: () => {
+          addEventListener('pointermove', (e) => {
+            const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+            animate(pic, { rotateY: x * 28, rotateX: -y * 22, transformPerspective: 900 }, { type: 'spring', stiffness: 160, damping: 14 });
+          }, { passive: true });
+          press(pic, () => {
+            animate(pic, { scale: 0.86 }, { type: 'spring', stiffness: 500, damping: 18 });
+            return () => animate(pic, { scale: 1 }, { type: 'spring', stiffness: 420, damping: 9 });
+          });
+        } });
+      }
+    </script>
+</body>
+</html>

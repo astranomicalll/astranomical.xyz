@@ -28,8 +28,8 @@
 
   /* ── Live cue state (written by the engine, these are cue 00) ── */
   --ink: #e6e6f0;
-  --ink-dim: #4a4a5a;
-  --readout: #0a2bff;
+  --ink-dim: #a3a3b8;
+  --readout: #8b9bff;
   --rule: rgba(230, 230, 240, 0.14);
   --rule-faint: rgba(230, 230, 240, 0.07);
 
@@ -42,14 +42,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 body {
@@ -59,7 +52,6 @@ body {
   color: var(--ink);
   overflow-x: hidden;
   min-height: 100vh;
-  transition: color 0.6s linear;
 }
 
 ::selection {
@@ -92,13 +84,12 @@ body {
 
 .readout {
   font-family: var(--mono);
-  font-size: clamp(0.56rem, 0.72vw, 0.7rem);
+  font-size: clamp(0.72rem, 0.82vw, 0.82rem);
   font-weight: 400;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
   color: var(--readout);
-  transition: color 0.6s linear;
 }
 
 .readout--dim {
@@ -107,12 +98,11 @@ body {
 
 .field-label {
   font-family: var(--mono);
-  font-size: clamp(0.5rem, 0.62vw, 0.6rem);
+  font-size: clamp(0.7rem, 0.78vw, 0.78rem);
   font-weight: 400;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-dim);
-  transition: color 0.6s linear;
 }
 
 /* ═══ CUE RAIL ════════════════════════════════════════════════════
@@ -131,7 +121,6 @@ body {
   gap: 0;
   border-left: 1px solid var(--rule);
   padding-left: 1rem;
-  transition: border-color 0.6s linear;
 }
 
 .rail__cue {
@@ -143,8 +132,10 @@ body {
   padding: 0.62rem 0;
   text-decoration: none;
   color: var(--ink-dim);
-  transition: color 0.35s ease, opacity 0.35s ease;
-  opacity: 0.5;
+  transition:
+    color 0.35s ease,
+    opacity 0.35s ease;
+  opacity: 0.78;
 }
 
 .rail__cue:hover,
@@ -161,7 +152,7 @@ body {
 
 .rail__no {
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: 0.76rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
@@ -169,31 +160,21 @@ body {
 
 .rail__name {
   font-family: var(--mono);
-  font-size: 0.55rem;
-  font-weight: 300;
-  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-/* The active cue is marked by a drawn bar, not by colour alone. It wipes
-   in on a transform rather than an animated height — the compositor
-   handles it, and the rail repaints on every scroll tick. */
-.rail__cue::before {
-  content: '';
+/* The active cue is marked by a drawn bar, not by colour alone. One bar
+   serves the whole rail and springs from cue to cue (scripts/stage.js). */
+.rail__mark {
   position: absolute;
   left: -1px;
   top: 0;
-  width: 1px;
-  height: 100%;
+  width: 2px;
   background: var(--readout);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.4s ease;
-}
-
-.rail__cue[aria-current='true']::before {
-  transform: scaleY(1);
 }
 
 @media (max-width: 900px) {
@@ -208,7 +189,7 @@ body {
     border-left: none;
     border-top: 1px solid var(--rule);
     padding: 0.5rem var(--gutter) calc(0.5rem + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--night) 72%, transparent);
+    background: color-mix(in srgb, var(--floor, var(--night)) 82%, transparent);
     backdrop-filter: blur(14px);
   }
 
@@ -219,29 +200,20 @@ body {
     text-align: center;
   }
 
-  .rail__cue::before {
+  .rail__mark {
     left: 0;
-    right: 0;
-    top: 0;
-    width: auto;
-    height: 1px;
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .rail__cue[aria-current='true']::before {
-    transform: scaleX(1);
   }
 
   .rail__name {
-    font-size: 0.45rem;
-    letter-spacing: 0.1em;
+    font-size: 0.6rem;
+    letter-spacing: 0;
   }
 }
 
 /* ═══ MASTHEAD — CUE 00 ═══════════════════════════════════════════ */
 
 .masthead {
+  overflow-x: clip; /* the title slides sideways as it leaves */
   min-height: 100svh;
   padding: var(--gutter);
   padding-right: calc(var(--gutter) + var(--rail));
@@ -277,7 +249,7 @@ body {
   letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--ink);
-  transition: color 0.6s linear;
+  white-space: nowrap; /* split letters must never wrap */
   margin-bottom: 2rem;
 }
 
@@ -286,13 +258,12 @@ body {
 }
 
 .masthead__lede {
-  font-size: clamp(0.72rem, 0.95vw, 0.85rem);
+  font-size: clamp(0.9rem, 1.02vw, 1rem);
   font-weight: 300;
-  line-height: 2;
+  line-height: 1.8;
   color: var(--ink-dim);
   border-left: 1px solid var(--rule);
   padding-left: 1.25rem;
-  transition: color 0.6s linear, border-color 0.6s linear;
 }
 
 .masthead__foot {
@@ -322,13 +293,11 @@ body {
   max-width: 18ch;
   margin: 1.5rem auto 0;
   color: var(--ink);
-  transition: color 0.6s linear;
 }
 
 .manifesto__text em {
   font-style: normal;
   color: var(--readout);
-  transition: color 0.6s linear;
 }
 
 /* ═══ CUE — one member ════════════════════════════════════════════ */
@@ -341,7 +310,6 @@ body {
   align-content: center;
   gap: clamp(1.5rem, 3vw, 2.75rem);
   border-top: 1px solid var(--rule-faint);
-  transition: border-color 0.6s linear;
 }
 
 @media (max-width: 900px) {
@@ -367,17 +335,17 @@ body {
   letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--ink);
-  transition: color 0.6s linear, opacity 0.6s linear;
 }
 
 .cue__role {
   font-family: var(--mono);
-  font-size: clamp(0.56rem, 0.75vw, 0.7rem);
-  font-weight: 300;
-  letter-spacing: 0.22em;
+  font-size: clamp(0.74rem, 0.85vw, 0.84rem);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  margin-top: 1.1rem;
   text-transform: uppercase;
   color: var(--ink-dim);
-  transition: color 0.6s linear;
 }
 
 .cue__grid {
@@ -394,12 +362,11 @@ body {
 }
 
 .cue__bio {
-  font-size: clamp(0.72rem, 0.92vw, 0.82rem);
+  font-size: clamp(0.9rem, 1.02vw, 1rem);
   font-weight: 300;
-  line-height: 2.05;
+  line-height: 1.85;
   color: var(--ink-dim);
   max-width: 62ch;
-  transition: color 0.6s linear;
 }
 
 /* Tabular member data — a cue's channel levels. */
@@ -407,7 +374,6 @@ body {
   display: grid;
   gap: 0;
   border-top: 1px solid var(--rule);
-  transition: border-color 0.6s linear;
 }
 
 .plot__row {
@@ -417,25 +383,24 @@ body {
   gap: 1rem;
   padding: 0.85rem 0;
   border-bottom: 1px solid var(--rule-faint);
-  transition: border-color 0.6s linear;
 }
 
 .plot__val {
   font-family: var(--mono);
-  font-size: clamp(0.68rem, 0.85vw, 0.78rem);
+  font-size: clamp(0.8rem, 0.92vw, 0.9rem);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink);
-  transition: color 0.6s linear;
 }
 
 /* ── The held cue. Akivili: called, never lit. ── */
 .cue--held .cue__name {
-  color: transparent;
+  --fill: 0;
+  color: color-mix(in srgb, var(--ink) calc(var(--fill) * 100%), transparent);
   -webkit-text-stroke: 1px var(--ink-dim);
-  opacity: 0.85;
+  transition: none;
 }
 
 .cue--held .plot__val {
@@ -444,15 +409,14 @@ body {
 
 .cue__held-note {
   font-family: var(--mono);
-  font-size: clamp(0.5rem, 0.62vw, 0.6rem);
+  font-size: clamp(0.7rem, 0.78vw, 0.78rem);
   font-weight: 400;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-dim);
   border: 1px solid var(--rule);
   padding: 0.5rem 0.9rem;
   justify-self: start;
-  transition: color 0.6s linear, border-color 0.6s linear;
 }
 
 .cue__quote {
@@ -464,7 +428,6 @@ body {
   color: var(--ink);
   border-left: 2px solid var(--ink-dim);
   padding-left: clamp(1rem, 2vw, 1.75rem);
-  transition: color 0.6s linear, border-color 0.6s linear;
 }
 
 /* ═══ CUE SHEET — the register, at full day ═══════════════════════ */
@@ -489,7 +452,6 @@ body {
   border-top: 1px solid var(--rule);
   padding-top: 1.5rem;
   margin-bottom: clamp(2rem, 5vw, 4rem);
-  transition: border-color 0.6s linear;
 }
 
 .sheet__table {
@@ -500,25 +462,23 @@ body {
 
 .sheet__table th {
   font-family: var(--mono);
-  font-size: clamp(0.5rem, 0.6vw, 0.58rem);
+  font-size: clamp(0.7rem, 0.78vw, 0.78rem);
   font-weight: 400;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-dim);
   text-align: left;
   padding: 0 0 1rem;
   border-bottom: 1px solid var(--rule);
-  transition: color 0.6s linear, border-color 0.6s linear;
 }
 
 .sheet__table td {
   padding: clamp(1rem, 2vw, 1.6rem) 1rem clamp(1rem, 2vw, 1.6rem) 0;
   border-bottom: 1px solid var(--rule-faint);
-  font-size: clamp(0.62rem, 0.8vw, 0.74rem);
+  font-size: clamp(0.8rem, 0.92vw, 0.9rem);
   font-weight: 300;
   color: var(--ink-dim);
   vertical-align: baseline;
-  transition: color 0.6s linear, border-color 0.6s linear;
 }
 
 .sheet__no {
@@ -539,9 +499,9 @@ body {
 
 .sheet__state {
   font-family: var(--mono);
-  font-size: clamp(0.48rem, 0.6vw, 0.56rem);
+  font-size: 0.7rem;
   font-weight: 400;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   border: 1px solid currentColor;
   padding: 0.25rem 0.6rem;
@@ -585,14 +545,13 @@ body {
   flex-wrap: wrap;
   border-bottom: 1px solid var(--rule-faint);
   padding-bottom: 1.25rem;
-  transition: border-color 0.6s linear;
 }
 
 .backlink {
   font-family: var(--mono);
-  font-size: clamp(0.5rem, 0.62vw, 0.6rem);
+  font-size: clamp(0.7rem, 0.78vw, 0.78rem);
   font-weight: 400;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-dim);
   text-decoration: none;
@@ -613,12 +572,13 @@ body {
   text-transform: uppercase;
   color: var(--ink);
   margin: 1.25rem 0 0.75rem;
-  transition: color 0.6s linear;
 }
 
 .dossier__name--held {
-  color: transparent;
+  --fill: 0;
+  color: color-mix(in srgb, var(--ink) calc(var(--fill) * 100%), transparent);
   -webkit-text-stroke: 1px var(--ink-dim);
+  transition: none;
 }
 
 .dossier__grid {
@@ -652,9 +612,9 @@ body {
   border-bottom: 1px solid var(--rule-faint);
   text-decoration: none;
   color: var(--ink);
-  font-size: clamp(0.62rem, 0.8vw, 0.74rem);
+  font-size: clamp(0.84rem, 0.95vw, 0.95rem);
   letter-spacing: 0.06em;
-  transition: color 0.3s ease, border-color 0.6s linear;
+  transition: color 0.3s ease;
 }
 
 .peers__link:hover,
@@ -675,7 +635,6 @@ body {
   gap: 1.5rem;
   border-top: 1px solid var(--rule);
   padding-top: 1.5rem;
-  transition: border-color 0.6s linear;
 }
 
 .step {
@@ -748,7 +707,6 @@ body {
   flex-wrap: wrap;
   padding: 3rem var(--gutter) clamp(4rem, 14svh, 9rem);
   border-top: 1px solid var(--rule);
-  transition: border-color 0.6s linear;
 }
 
 @media (max-width: 900px) {
@@ -757,28 +715,46 @@ body {
   }
 }
 
-/* ═══ REVEAL ══════════════════════════════════════════════════════
-   Content is visible by default; the class only arrives via JS, so a
-   failed script can never leave the page blank.
+/* ═══ MOTION ══════════════════════════════════════════════════════
+   scripts/stage.js runs everything. These rules only hold the opening
+   picture back for the moment before it starts; Base.astro lets go of
+   it after 2.5 s whatever happens, so the page can never stay blank.
    ═══════════════════════════════════════════════════════════════ */
 
-.js .reveal {
+.js:not(.ready) :is(.masthead, .dossier) {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.js .reveal.is-lit {
-  opacity: 1;
-  transform: none;
+/* A channel's level, drawn along the bottom rule of its row. */
+.plot__row--channel {
+  position: relative;
+}
+
+.fader {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--readout);
+  transform-origin: left;
+}
+
+.fader--held {
+  transform: scaleX(0);
+}
+
+.sheet tbody tr {
+  transition: opacity 0.4s ease;
+}
+
+.sheet tbody:has(tr:hover) tr:not(:hover) {
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal {
+  .js:not(.ready) :is(.masthead, .dossier) {
     opacity: 1;
-    transform: none;
-    transition: none;
   }
 
   * {

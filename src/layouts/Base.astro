@@ -46,6 +46,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
          Astro from hoisting it into the bundle. -->
     <script is:inline>
       document.documentElement.classList.add('js');
+      // If the choreography never loads, show the page anyway.
+      setTimeout(() => document.documentElement.classList.add('ready'), 2500);
     </script>
   </head>
 
@@ -79,6 +81,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <script>
       import '../scripts/cyclorama.js';
+      import '../scripts/stage.js';
     </script>
   </body>
 </html>

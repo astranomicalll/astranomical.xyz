@@ -17,40 +17,78 @@
    never the only signal: every cue carries its name in the rail.
    ═══════════════════════════════════════════════════════════════════ */
 
+import { gsap } from 'gsap';
+
 const CUES = [
   {
-    id: '00', name: 'Blackout',
-    skyTop: '#030304', skyMid: '#050506', bloom: '#0a0a12', ground: '#020203',
-    ink: '#e6e6f0', inkDim: '#4a4a5a', readout: '#3346c4',
+    id: '00',
+    name: 'Blackout',
+    skyTop: '#030304',
+    skyMid: '#050506',
+    bloom: '#0a0a12',
+    ground: '#020203',
+    ink: '#e6e6f0',
+    inkDim: '#a3a3b8',
+    readout: '#8b9bff',
   },
   {
-    id: '36', name: 'Held',
-    skyTop: '#030308', skyMid: '#06060e', bloom: '#101028', ground: '#020204',
-    ink: '#d8d8e8', inkDim: '#45455a', readout: '#3a4ac0',
+    id: '36',
+    name: 'Held',
+    skyTop: '#030308',
+    skyMid: '#06060e',
+    bloom: '#101028',
+    ground: '#020204',
+    ink: '#d8d8e8',
+    inkDim: '#9c9cb4',
+    readout: '#8b9bff',
   },
   {
-    id: '76', name: 'First Light',
-    skyTop: '#02030d', skyMid: '#061040', bloom: '#0a2bff', ground: '#03040e',
-    ink: '#dfe4ff', inkDim: '#5a68b0', readout: '#7f92ff',
+    id: '76',
+    name: 'First Light',
+    skyTop: '#02030d',
+    skyMid: '#061040',
+    bloom: '#0a2bff',
+    ground: '#03040e',
+    ink: '#dfe4ff',
+    inkDim: '#c3ccff',
+    readout: '#b4c0ff',
   },
   {
-    id: '81', name: 'Rose Gather',
-    skyTop: '#0a0622', skyMid: '#3a1070', bloom: '#d24bff', ground: '#080618',
-    ink: '#f4e6ff', inkDim: '#8a6ab8', readout: '#e79cff',
+    id: '81',
+    name: 'Rose Gather',
+    skyTop: '#0a0622',
+    skyMid: '#3a1070',
+    bloom: '#d24bff',
+    ground: '#080618',
+    ink: '#f4e6ff',
+    inkDim: '#e6d0fb',
+    readout: '#f3c4ff',
   },
   {
-    id: '83', name: 'Dawn Wash',
-    skyTop: '#2a1038', skyMid: '#a03a78', bloom: '#ff7bae', ground: '#1a0c20',
-    ink: '#fff0f6', inkDim: '#c193a8', readout: '#ffd7e6',
+    id: '83',
+    name: 'Dawn Wash',
+    skyTop: '#2a1038',
+    skyMid: '#a03a78',
+    bloom: '#ff7bae',
+    ground: '#1a0c20',
+    ink: '#fff0f6',
+    inkDim: '#ffdce9',
+    readout: '#ffd7e6',
   },
   {
-    id: 'day', name: 'Day',
-    skyTop: '#ffffff', skyMid: '#ffffff', bloom: '#ffffff', ground: '#f1f1f4',
-    ink: '#050506', inkDim: '#6a6a76', readout: '#0a2bff',
+    id: 'day',
+    name: 'Day',
+    skyTop: '#ffffff',
+    skyMid: '#ffffff',
+    bloom: '#ffffff',
+    ground: '#f1f1f4',
+    ink: '#050506',
+    inkDim: '#565662',
+    readout: '#0a2bff',
   },
 ];
 
-const HORIZON = 0.74;
+const HORIZON = 0.84;
 /** Dimmer fade. A cue never snaps — it blends. */
 const FADE = 0.085;
 
@@ -75,8 +113,12 @@ const ease = (t) => t * t * (3 - 2 * t);
 /* Pre-parse once; this runs every frame otherwise. */
 const PLOT = CUES.map((c) => ({
   id: c.id,
-  skyTop: hex(c.skyTop), skyMid: hex(c.skyMid), bloom: hex(c.bloom),
-  ground: hex(c.ground), ink: hex(c.ink), inkDim: hex(c.inkDim),
+  skyTop: hex(c.skyTop),
+  skyMid: hex(c.skyMid),
+  bloom: hex(c.bloom),
+  ground: hex(c.ground),
+  ink: hex(c.ink),
+  inkDim: hex(c.inkDim),
   readout: hex(c.readout),
 }));
 
@@ -86,12 +128,24 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ── engine state (survives navigation with the canvas) ──────────── */
 
 let ctx = null;
-let w = 0, h = 0, dpr = 1;
+let w = 0,
+  h = 0,
+  dpr = 1;
 let grain = null;
-let pointerX = 0.5, targetX = 0.5;
-let cuePos = 0;          // eased, what is on screen
+let pointerX = 0.5,
+  targetX = 0.5;
+let cuePos = 0; // eased, what is on screen
 let activeRail = -1;
 let running = false;
+let lastLook = '';
+let peeked = null; // a cue being previewed from the register
+const lamp = { flare: 0 }; // the horizon swells for a moment when a cue is called
+
+/** Preview a cue by number; null hands the light back to the scroll. */
+export function peek(no) {
+  const i = PLOT.findIndex((c) => c.id === String(no));
+  peeked = no == null || i < 0 ? null : i;
+}
 
 /* re-scanned on every page load */
 let anchors = [];
@@ -116,7 +170,7 @@ function buildGrain() {
 function resize() {
   const canvas = ctx && ctx.canvas;
   if (!canvas) return;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = 1; // soft light needs no extra pixels, and a full-screen canvas is the costliest thing here
   w = window.innerWidth;
   h = window.innerHeight;
   canvas.width = Math.round(w * dpr);
@@ -129,6 +183,7 @@ function resize() {
 
 /** Where the light wants to be, before the dimmer fade. */
 function desiredCue() {
+  if (peeked !== null) return peeked;
   if (heldIndex !== null) return heldIndex;
   if (!anchors.length) return 0;
 
@@ -138,7 +193,8 @@ function desiredCue() {
   for (let i = 0; i < tops.length - 1; i++) {
     if (y < tops[i + 1]) {
       const span = tops[i + 1] - tops[i] || 1;
-      return i + clamp((y - tops[i]) / span, 0, 1);
+      /* Hold each cue while its text is being read; change in the last stretch. */
+      return i + clamp(((y - tops[i]) / span - 0.62) / 0.38, 0, 1);
     }
   }
   return tops.length - 1;
@@ -156,20 +212,24 @@ function paint() {
   const skyMid = mix(a.skyMid, b.skyMid, t);
   const bloom = mix(a.bloom, b.bloom, t);
   const ground = mix(a.ground, b.ground, t);
-  const ink = mix(a.ink, b.ink, t);
-  const inkDim = mix(a.inkDim, b.inkDim, t);
-  const readout = mix(a.readout, b.readout, t);
+  /* Into day the text turns from light to dark. Do it quickly, so it is never grey on pink. */
+  const day = clamp(p - (PLOT.length - 2), 0, 1);
+  const k = b.id === 'day' ? clamp((t - 0.42) / 0.12, 0, 1) : t;
+  const ink = mix(a.ink, b.ink, k);
+  const inkDim = mix(a.inkDim, b.inkDim, k);
+  const readout = mix(a.readout, b.readout, k);
 
   const hy = h * HORIZON;
 
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, rgb(skyTop));
   sky.addColorStop(0.42, rgb(skyMid));
-  sky.addColorStop(0.66, rgb(mix(skyMid, bloom, 0.55)));
+  sky.addColorStop(0.73, rgb(mix(skyMid, bloom, 0.16)));
+  sky.addColorStop(0.81, rgb(mix(skyMid, bloom, 0.5)));
   sky.addColorStop(HORIZON - 0.006, rgb(bloom));
-  sky.addColorStop(HORIZON, rgb(mix(bloom, [255, 255, 255], 0.28)));
-  sky.addColorStop(HORIZON + 0.004, rgb(shade(bloom, 0.42)));
-  sky.addColorStop(0.86, rgb(mix(ground, bloom, 0.12)));
+  sky.addColorStop(HORIZON, rgb(mix(bloom, [255, 255, 255], 0.16)));
+  sky.addColorStop(HORIZON + 0.004, rgb(shade(bloom, 0.42 + day * 0.44)));
+  sky.addColorStop(0.92, rgb(mix(ground, bloom, 0.12)));
   sky.addColorStop(1, rgb(ground));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
@@ -177,13 +237,36 @@ function paint() {
   /* The lamp. Follows the pointer along the horizon — the only place the
      visitor's hand touches the light. */
   const r = Math.max(w, h) * 0.75;
-  const glow = ctx.createRadialGradient(pointerX * w, hy, 0, pointerX * w, hy, r);
-  glow.addColorStop(0, rgba(bloom, 0.3));
-  glow.addColorStop(0.45, rgba(bloom, 0.08));
+  const glow = ctx.createRadialGradient(
+    pointerX * w,
+    hy,
+    0,
+    pointerX * w,
+    hy,
+    r,
+  );
+  glow.addColorStop(0, rgba(bloom, 0.2 + lamp.flare * 0.3));
+  glow.addColorStop(0.45, rgba(bloom, 0.05 + lamp.flare * 0.08));
   glow.addColorStop(1, rgba(bloom, 0));
   ctx.globalCompositeOperation = 'lighter';
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
+
+  /* Two followspots, hung out of sight, crossing where the lamp stands.
+     They are only as strong as the cue's own colour: none in blackout. */
+  const beam = ctx.createLinearGradient(0, 0, 0, hy);
+  beam.addColorStop(0, rgba(bloom, 0.13 + lamp.flare * 0.1));
+  beam.addColorStop(1, rgba(bloom, 0));
+  ctx.fillStyle = beam;
+  for (const side of [0.12, 0.88]) {
+    const foot = (pointerX + (0.5 - side) * 0.3) * w;
+    ctx.beginPath();
+    ctx.moveTo(side * w - 14, 0);
+    ctx.lineTo(side * w + 14, 0);
+    ctx.lineTo(foot + w * 0.11, hy);
+    ctx.lineTo(foot - w * 0.11, hy);
+    ctx.fill();
+  }
   ctx.globalCompositeOperation = 'source-over';
 
   /* Grain: the cyclorama's matte, absorbent surface, and what keeps a
@@ -195,18 +278,38 @@ function paint() {
     ctx.globalAlpha = 1;
   }
 
-  root.style.setProperty('--ink', rgb(ink));
-  root.style.setProperty('--ink-dim', rgb(inkDim));
-  root.style.setProperty('--readout', rgb(readout));
-  root.style.setProperty('--rule', rgba(ink, 0.16));
-  root.style.setProperty('--rule-faint', rgba(ink, 0.08));
+  /* Changing these restyles every line of text, so only when a colour really moved. */
+  const look = [ink, inkDim, readout].join();
+  if (look !== lastLook) {
+    lastLook = look;
+    root.style.setProperty('--ink', rgb(ink));
+    root.style.setProperty('--ink-dim', rgb(inkDim));
+    root.style.setProperty('--readout', rgb(readout));
+    root.style.setProperty('--floor', rgb(mix(a.ground, b.ground, k)));
+    root.style.setProperty('--rule', rgba(ink, 0.16));
+    root.style.setProperty('--rule-faint', rgba(ink, 0.08));
+  }
 
   const near = Math.round(p);
   if (near !== activeRail) {
     activeRail = near;
     railLinks.forEach((el, k) =>
-      el.setAttribute('aria-current', String(k === activeRail))
+      el.setAttribute('aria-current', String(k === activeRail)),
     );
+    document.dispatchEvent(new CustomEvent('cue:change'));
+    if (!reduced && CUES[near].id !== '00' && CUES[near].id !== '36')
+      gsap.fromTo(
+        lamp,
+        { flare: 0 },
+        {
+          flare: 1,
+          duration: 0.5,
+          ease: 'sine.out',
+          yoyo: true,
+          repeat: 1,
+          overwrite: true,
+        },
+      );
   }
 }
 
@@ -231,8 +334,7 @@ function frame() {
     }
   }
 
-  if (dirty) paint();
-  requestAnimationFrame(frame);
+  if (dirty || lamp.flare > 0) paint();
 }
 
 /** Re-read the DOM. Called on first load and after every page swap. */
@@ -256,39 +358,28 @@ function scan() {
     : null;
   if (heldIndex === -1) heldIndex = null;
 
-  /* Reveal: content is visible by default, so a dead observer is safe. */
-  const revealables = document.querySelectorAll('.reveal:not(.is-lit)');
-  if (!reduced && 'IntersectionObserver' in window && revealables.length) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const delay = Number(entry.target.dataset.delay || 0);
-          setTimeout(() => entry.target.classList.add('is-lit'), delay);
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.1 }
-    );
-    revealables.forEach((el) => io.observe(el));
-  } else {
-    revealables.forEach((el) => el.classList.add('is-lit'));
-  }
-
   paint();
 
   if (!running) {
     running = true;
-    window.addEventListener('scroll', () => {}, { passive: true });
-    window.addEventListener('resize', () => { resize(); paint(); }, { passive: true });
+    window.addEventListener(
+      'resize',
+      () => {
+        resize();
+        paint();
+      },
+      { passive: true },
+    );
     window.addEventListener(
       'pointermove',
-      (e) => { targetX = e.clientX / window.innerWidth; },
-      { passive: true }
+      (e) => {
+        targetX = e.clientX / window.innerWidth;
+      },
+      { passive: true },
     );
-    requestAnimationFrame(frame);
+    gsap.ticker.add(frame);
   }
 }
 
 scan();
-document.addEventListener('astro:page-load', scan);
+document.addEventListener('astro:after-swap', scan);

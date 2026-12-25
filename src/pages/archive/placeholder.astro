@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/archive/placeholder/placeholder.css">
+
+  <!-- HTML Meta Tags -->
+  <title>astranomical.xyz</title>
+  <meta name="description" content="This next song is dedicated to the world!">
+  <meta name="theme-color" content="#E61C23">
+
+  <!-- Facebook Meta Tags -->
+  <meta property="og:url" content="https://astranomical.xyz/archive/placeholder/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="An Astra-nomical Moment">
+  <meta property="og:description" content="This next song is dedicated to the world!">
+  <meta property="og:image" content="https://astranomical.xyz/archive/placeholder/rizz2.jpg">
+
+  <!-- Twitter Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="twitter:domain" content="astranomical.xyz">
+  <meta property="twitter:url" content="https://astranomical.xyz/archive/placeholder/">
+  <meta name="twitter:title" content="An Astra-nomical Moment">
+  <meta name="twitter:description" content="This next song is dedicated to the world!">
+  <meta name="twitter:image" content="https://astranomical.xyz/archive/placeholder/rizz2.jpg">
+</head>
+
+<body>
+  <div class="maintenanceCard">
+    <div class="constructionGif">
+      <video autoplay loop muted playsInline class="video">
+        <source src="/archive/placeholder/graceconstruction.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+  <div id="constructionText">
+    <a href="/archive/ninja/">
+      Under construction, check again later...
+    </a>
+  </div>
+  <img src="/archive/placeholder/rizz2.jpg" class="lol" alt="rizz">
+  <script>
+    import { gsap } from 'gsap';
+    import { ScrollTrigger } from 'gsap/ScrollTrigger';
+    import { SplitText } from 'gsap/SplitText';
+    import { animate, hover, press } from 'motion';
+
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+    const soft = { type: 'spring', stiffness: 300, damping: 14 } as const;
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.fonts.ready.then(() => {
+      gsap.from('.maintenanceCard', { y: 60, scale: 0.94, opacity: 0, duration: 1.1, ease: 'expo.out' });
+
+      // the letters are still being put up, and they never quite stop swinging
+      const { chars } = SplitText.create('#constructionText a', { type: 'words,chars' });
+      gsap.from(chars, { yPercent: -160, opacity: 0, rotation: () => gsap.utils.random(-40, 40), duration: 0.9, ease: 'bounce.out', stagger: 0.025, delay: 0.4 });
+      gsap.fromTo(chars, { rotation: -3 }, { rotation: 3, transformOrigin: '50% 0%', duration: 1.6, ease: 'sine.inOut', stagger: { each: 0.06, repeat: -1, yoyo: true }, delay: 2.4 });
+
+      // the picture at the bottom of the long scroll grows until it fills the page
+      gsap.fromTo('.lol', { scale: 0.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.lol', start: 'top bottom', end: 'center center', scrub: 0.5 } });
+
+      hover('#constructionText', (el) => { animate(el, { scale: 1.05 }, soft); return () => animate(el, { scale: 1 }, soft); });
+      press('#constructionText', (el) => { animate(el, { scale: 0.92 }, soft); return () => animate(el, { scale: 1.05 }, soft); });
+    });
+  </script>
+</body>
+</html>

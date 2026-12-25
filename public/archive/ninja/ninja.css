@@ -1,6 +1,13 @@
-#ninja {
-    height: 100%;
-    display: grid;
+body {
+    min-height: 100svh;
     margin: 0;
-    padding: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+#ninja {
+    max-width: 90vw;
+    max-height: 85svh;
+    display: block;
 }
