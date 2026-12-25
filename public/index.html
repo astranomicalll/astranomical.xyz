@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YG5gQsB7Dcijjwy+ahdHmI9DZWQR88BFSYYdjQCQVTc=' 'sha256-Rez8qUZVwvYxKp1NSu5Pmz9eKuLWhSiIbsfuT5jknHY='; style-src 'sha256-dc+9dniicTfdk4PQYtr7wAv4XNoX7fCXma9TPPdNgSg=' 'sha256-yKLruKXHIdv4RvLTUy0huRQZrY1u9S7LIewANVs0v1o='; img-src blob:; font-src data:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types lock mcu100">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8vJPsXUhvnx6HipDk1N+FTjXmfj5Wt9qwplTQjSxK1U=' 'sha256-k6pV5QNMLmjDMavRHQgyPSn4p68k2t7Y49PykxtTtLQ='; style-src 'sha256-dc+9dniicTfdk4PQYtr7wAv4XNoX7fCXma9TPPdNgSg=' 'sha256-bELt10PdmQMoeh3u7x19de8HNdaZk44x/9zvgPHDGPY='; img-src blob:; font-src data:; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types lock mcu100">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -31,7 +31,7 @@ footer{font-size:14px;color:#cfcaff}[hidden]{display:none!important}
 <p id="say" role="status">Loading…</p></main>
 <footer>Unofficial, non-commercial fan project. Not affiliated with or endorsed by Marvel or Disney, or by anyone pictured.</footer>
 <script>(async()=>{
-const C={"file":"/game.785ed5f9a85c.bin","salt":"xnAn7wVOc3OtbzofhFbMNg==","rounds":600000},$=s=>document.querySelector(s),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const C={"file":"/game.52457d766a7d.bin","salt":"xnAn7wVOc3OtbzofhFbMNg==","rounds":600000},$=s=>document.querySelector(s),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const say=(t,bad)=>{$('#say').textContent=t;$('#say').className=bad?'bad':''};
 if(location.protocol==='http:'&&location.hostname!=='localhost')return location.replace('https://'+location.host+location.pathname);
 if(!window.crypto?.subtle||!window.DecompressionStream)return say('This browser is too old to open the game. Please update it.',true);
