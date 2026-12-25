@@ -1,0 +1,70 @@
+---
+/* Shared by the KCA and Obol sections. */
+import { ClientRouter } from 'astro:transitions';
+import '../styles/kca.css';
+
+interface Props {
+  title: string;
+  description: string;
+  faction: 'kca' | 'obol';
+  roster: any[];
+  image?: string;
+  imageAlt?: string;
+}
+
+const { title, description, faction, roster, image, imageAlt } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = image && new URL(image, Astro.site).href;
+/* What the wipe between pages prints: address, name, colour. */
+const files = Object.fromEntries(
+  roster.map((a) => [`/archive/${faction}/${a.no}/`, [a.held ? a.designation : a.name, a.accent]])
+);
+---
+
+<!doctype html>
+<html lang="en" data-faction={faction}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="press-files" content={JSON.stringify(files)} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Martian+Mono:wght@300;400;500&display=swap"
+    />
+
+    <ClientRouter />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // If the motion never loads, show the page anyway.
+      setTimeout(() => document.documentElement.classList.add('ready'), 2500);
+    </script>
+  </head>
+
+  <body>
+    <a class="skip" href="#agent-stack">Skip to agent records</a>
+
+    <div class="kca-stage">
+      <slot />
+    </div>
+
+    <script>
+      import '../scripts/press.js';
+    </script>
+  </body>
+</html>

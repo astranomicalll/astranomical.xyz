@@ -1,0 +1,342 @@
+---
+import PressBase from '../../../layouts/PressBase.astro';
+import { roster } from '../../../data/obol-agents.js';
+
+const title = 'OBOL — New Eridu Defense Force · Field Record';
+const description =
+  'Active agent record for the NEDF Obol Squad, a special operations unit of the New Eridu Defense Force. Four designations on file.';
+
+// ── Presentation-only tokens ───────────────────────────────
+const ACCENTS: Record<number, string> = {
+  1: '#FF6420',   // Soldier 11 · Fire
+  2: '#B8E8FF',   // Trigger · Electric
+  3: '#FFD840',   // Seed · Electric
+  4: '#FF9640',   // Orphie & Magus · Fire
+};
+
+// Odd designations on paper stock, even on dark
+const toneOf = (no: number) => (no % 2 === 0 ? 'dark' : 'paper');
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const hexOf = (no: number) =>
+  '0x' + ((0xb7e1 ^ ((no + 3) * 0x3c2d)) & 0xffff).toString(16).toUpperCase().padStart(4, '0');
+const total = pad2(roster.length);
+
+const LEVELS: Record<string, number> = {
+  'CS-1': 10, 'CS-2': 7, 'CS-3': 4,
+  'NDF-1': 10, 'NDF-2': 7, 'NDF-3': 4,
+};
+const levelOf = (v: string) => LEVELS[v] ?? 0;
+const CELLS = Array.from({ length: 10 }, (_, i) => i);
+
+// Decorative barcode
+const barcode = (() => {
+  const bars: { x: number; w: number; h: number }[] = [];
+  let seed = 13;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  let x = 2;
+  while (x < 176) {
+    const groupLen = 3 + Math.floor(rnd() * 4);
+    for (let i = 0; i < groupLen && x < 176; i++) {
+      const w = 1 + Math.floor(rnd() * 3);
+      bars.push({ x, w, h: rnd() > 0.85 ? 34 : 40 });
+      x += w + 1 + Math.floor(rnd() * 2);
+    }
+    x += 4;
+  }
+  return bars;
+})();
+---
+
+<PressBase title={title} description={description} faction="obol" roster={roster}>
+
+  <!-- ══ HEADER ════════════════════════════════════════════ -->
+  <header class="kca-masthead" id="kca-00" data-cue="00">
+
+    <div class="kca-masthead__classbar" aria-hidden="true">
+      <span class="chip chip--solid">NEDF // OBOL // ACTIVE DUTY</span>
+      <span>DOC.NDF/OBOL-FIELD-01</span>
+      <span class="chip">REV.1</span>
+      <span>DATE 2026.12.09</span>
+      <span>SEC/NDF-01</span>
+      <span class="kca-masthead__classbar-fill"></span>
+      <span>PG 00/{total}</span>
+    </div>
+
+    <div class="kca-masthead__band reg-marks">
+      <h1 class="kca-masthead__title">
+        NEDF&nbsp;// Obol<br />Squad
+      </h1>
+      <div class="kca-masthead__aside">
+        <svg
+          class="kca-masthead__barcode"
+          viewBox="0 0 180 40"
+          width="180"
+          height="40"
+          aria-hidden="true"
+          preserveAspectRatio="none"
+        >
+          <rect width="180" height="40" fill="#0A0A0A" />
+          {barcode.map((b) => <rect x={b.x} y={0} width={b.w} height={b.h} fill="#EDEDE6" />)}
+        </svg>
+        <span class="kca-masthead__abbrev" aria-hidden="true">NEDF&nbsp;· OBOL</span>
+      </div>
+    </div>
+
+    <span class="kca-masthead__vlabel" aria-hidden="true">NEDF · OBOL SQUAD · FIELD RECORD</span>
+
+    <div class="check-rule" aria-hidden="true"></div>
+
+    <div class="kca-masthead__meta">
+      <div class="kca-masthead__meta-item">
+        <span class="field-label">Document class</span>
+        <span class="kca-masthead__meta-val">
+          <span class="redact">ACTIVE DUTY</span>
+        </span>
+      </div>
+      <div class="kca-masthead__meta-item">
+        <span class="field-label">Issued by</span>
+        <span class="kca-masthead__meta-val">NEDF High Command</span>
+      </div>
+      <div class="kca-masthead__meta-item">
+        <span class="field-label">Agents on record</span>
+        <span class="kca-masthead__meta-val">{String(roster.length).padStart(2, '0')}</span>
+      </div>
+      <div class="kca-masthead__meta-item">
+        <span class="field-label">Operation</span>
+        <span class="kca-masthead__meta-val">
+          <span class="redact">HOLLOW SWEEP</span>
+        </span>
+      </div>
+      <div class="kca-masthead__meta-item">
+        <span class="field-label">Mandate</span>
+        <span class="kca-masthead__meta-val">Defend &middot; Eliminate</span>
+      </div>
+      <div class="kca-masthead__meta-item">
+        <span class="field-label">Revision</span>
+        <span class="kca-masthead__meta-val">REV.1</span>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- ══ AGENT STACK ════════════════════════════════════════ -->
+  <main id="agent-stack">
+    {
+      roster.map((a) => (
+        <section
+          class={`agent agent--${toneOf(a.no)}`}
+          id={`obol-${String(a.no).padStart(2, '0')}`}
+          data-cue={String(a.no).padStart(2, '0')}
+          aria-labelledby={`name-${a.id}`}
+          style={`--accent: ${ACCENTS[a.no] ?? a.accent}`}
+        >
+          <!-- Microtype chrome -->
+          <div class="agent__chrome" aria-hidden="true">
+            <span>FIG.{pad2(a.no)}</span>
+            <span>SEC/{a.designation}</span>
+            <span>{hexOf(a.no)}</span>
+            <span class="agent__chrome-hatch"></span>
+            <span>&#9650; 00:{pad2(a.no * 5 + 8)}:17</span>
+            <span class="agent__chrome-page">{pad2(a.no)}/{total}</span>
+          </div>
+
+          <!-- Section header -->
+          <div class="agent__head">
+            <div class="desig-badge">
+              <span class="desig-badge__no">{a.designation}</span>
+              <div class="desig-badge__detail">
+                <span class="desig-badge__label">{a.role}</span>
+                <span class="desig-badge__state">{a.state} &middot; {a.element}</span>
+              </div>
+            </div>
+            <div class="agent__codes" aria-hidden="true">
+              RATING&nbsp;{a.threat}<br />
+              CLR&nbsp;{a.clearance}<br />
+              CHNL&nbsp;100 %
+            </div>
+          </div>
+
+          <!-- Boxed section numeral -->
+          <div class="agent__index-num" aria-hidden="true">{pad2(a.no)}</div>
+
+          <!-- Agent name -->
+          <h2 class={`agent__name${a.name.length > 11 ? ' agent__name--long' : ''}`} id={`name-${a.id}`}>
+            <a
+              class="namelink"
+              href={`/archive/obol/${a.no}/`}
+            >
+              {a.name}
+            </a>
+          </h2>
+
+          <p class="agent__role">{a.role}</p>
+
+          <!-- Portrait column -->
+          <div class="agent__figure" aria-hidden="true">
+            <div class="agent__halftone"></div>
+            <div class="agent__slab"></div>
+            <svg class="agent__target" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="currentColor">
+              <circle cx="100" cy="100" r="92" stroke-width="1"/>
+              <circle cx="100" cy="100" r="62" stroke-width="1"/>
+              <circle cx="100" cy="100" r="32" stroke-width="1"/>
+              <circle cx="100" cy="100" r="10" stroke-width="1"/>
+              <line x1="100" y1="2"   x2="100" y2="198" stroke-width="0.5"/>
+              <line x1="2"   y1="100" x2="198" y2="100" stroke-width="0.5"/>
+              <circle cx="100" cy="100" r="2.5" fill="currentColor"/>
+            </svg>
+            {a.image && (
+              <img
+                class="agent__art"
+                src={a.image}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            <span class="agent__figcap">FIG.{pad2(a.no)} &middot; {a.designation} &middot; {hexOf(a.no)}</span>
+          </div>
+
+          <!-- Bio + stats grid -->
+          <div class="agent__grid">
+            <div class="agent__words">
+              <p class="agent__bio" set:html={a.bioHtml} />
+              {a.note && (
+                <p class="agent__bio agent__bio--note" set:html={a.noteHtml ?? a.note} />
+              )}
+            </div>
+
+            <dl class="plot">
+              <div class="plot__row">
+                <dt class="field-label">Elem</dt>
+                <dd class="plot__val">{a.element}</dd>
+              </div>
+              <div class="plot__row">
+                <dt class="field-label">Rating</dt>
+                <dd class="plot__val plot__val--meter">
+                  <span class="meter" aria-hidden="true">
+                    {CELLS.map((i) => <i class={i < levelOf(a.threat) ? 'on' : undefined} />)}
+                  </span>
+                  <span class="plot__txt">{a.threat}</span>
+                </dd>
+              </div>
+              <div class="plot__row">
+                <dt class="field-label">Clr</dt>
+                <dd class="plot__val plot__val--meter">
+                  <span class="meter" aria-hidden="true">
+                    {CELLS.map((i) => <i class={i < levelOf(a.clearance) ? 'on' : undefined} />)}
+                  </span>
+                  <span class="plot__txt">{a.clearance}</span>
+                </dd>
+              </div>
+              <div class="plot__row">
+                <dt class="field-label">Spec</dt>
+                <dd class="plot__val">{a.specialty}</dd>
+              </div>
+              <div class="plot__row">
+                <dt class="field-label">Stat</dt>
+                <dd class="plot__val">{a.status}</dd>
+              </div>
+            </dl>
+          </div>
+
+          {a.quote && (
+            <p class="agent__quote">{a.quote}</p>
+          )}
+
+        </section>
+      ))
+    }
+
+    <!-- ══ ACTIVE ROSTER TABLE ═══════════════════════════════ -->
+    <section class="case-sheet" id="obol-roster" data-cue="roster" aria-labelledby="roster-label">
+      <div class="agent__chrome" aria-hidden="true">
+        <span>FIG.R</span>
+        <span>SEC/NDF-RSTR</span>
+        <span>0xB7E1</span>
+        <span class="agent__chrome-hatch"></span>
+        <span>&#9650; 00:38:17</span>
+        <span class="agent__chrome-page">{total}/{total}</span>
+      </div>
+      <div class="case-sheet__head">
+        <h2 class="case-sheet__title" id="roster-label">Active Roster</h2>
+        <p class="readout">
+          <span class="redact">NEDF Obol Squad · Field Access Only</span>
+        </p>
+      </div>
+
+      <div class="case-sheet__scroll">
+        <table class="case-sheet__table">
+          <thead>
+            <tr>
+              <th scope="col">Desig</th>
+              <th scope="col">Name</th>
+              <th scope="col">Role</th>
+              <th scope="col">Element</th>
+              <th scope="col">Rating</th>
+              <th scope="col">Clearance</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              roster.map((a) => (
+                <tr>
+                  <td class="sheet__desig">{a.designation}</td>
+                  <td>
+                    <a class="sheet__name" href={`/archive/obol/${a.no}/`}>{a.name}</a>
+                  </td>
+                  <td><span class="readout">{a.role}</span></td>
+                  <td><span class="readout">{a.element}</span></td>
+                  <td>
+                    <span class="readout">
+                      <span class="redact">{a.threat}</span>
+                    </span>
+                  </td>
+                  <td><span class="readout">{a.clearance}</span></td>
+                  <td>
+                    <span class="sheet__status">{a.status}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══ RAIL NAV ══════════════════════════════════════════ -->
+  <nav class="rail" aria-label="OBOL agent records">
+    <div class="rail__progress" aria-hidden="true"></div>
+    <i class="rail__mark" aria-hidden="true"></i>
+    <span class="rail__label">OBOL · NEDF</span>
+    <a class="rail__cue" href="#kca-00" aria-current="true">
+      <span class="rail__no">NDF-00</span>
+      <span class="rail__name">Header</span>
+    </a>
+    {
+      roster.map((a) => (
+        <a
+          class="rail__cue"
+          href={`#obol-${String(a.no).padStart(2, '0')}`}
+          aria-current="false"
+        >
+          <span class="rail__no">{a.designation}</span>
+          <span class="rail__name">{a.name}</span>
+        </a>
+      ))
+    }
+    <a class="rail__cue" href="#obol-roster" aria-current="false">
+      <span class="rail__no">RSTR</span>
+      <span class="rail__name">Roster</span>
+    </a>
+  </nav>
+
+  <footer class="foot">
+    <p class="field-label">New Eridu Defense Force &middot; Obol Squad &middot; Field Record</p>
+    <p class="field-label">New Eridu &middot; Authorised Personnel Only</p>
+    <a class="field-label" href="/archive/">Archive</a>
+  </footer>
+
+</PressBase>

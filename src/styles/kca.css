@@ -1,0 +1,1274 @@
+/* ══════════════════════════════════════════════════════════
+   KCA.CSS — KRAMPUS COMPLIANCE AUTHORITY
+   Marathon-aesthetic design system · standalone
+   Clinical sci-fi print: Swiss grid, acid on stark neutrals,
+   flat colour only (no shadows, blur or glow).
+   Does not share tokens or classes with global.css
+══════════════════════════════════════════════════════════ */
+
+/* ══ TOKENS ══════════════════════════════════════════════ */
+:root {
+  --acid:       #C6FF00;
+  --void:       #0A0A0A;
+  --paper:      #EDEDE6;
+  --alert:      #FF3B30;
+
+  /* Default tone (dark stock). Sections override these. */
+  --bg:         var(--void);
+  --fg:         #EDEDE6;
+  --fg-body:    rgba(237, 237, 230, 0.84);
+  --fg-dim:     rgba(237, 237, 230, 0.62);
+  --line:       rgba(237, 237, 230, 0.14);
+  --line-strong:rgba(237, 237, 230, 0.48);
+
+  /* Legacy aliases (dossier page) */
+  --ink:        var(--fg);
+  --dim:        var(--fg-dim);
+  --rule:       rgba(198, 255, 0, 0.22);
+  --rule-hard:  rgba(198, 255, 0, 0.60);
+
+  --stencil:    'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --mono:       'Martian Mono', 'Courier New', monospace;
+  --gutter:     clamp(1.5rem, 4vw, 4rem);
+  --rail:       13rem;
+}
+
+/* Section tones — every section prints on dark or paper stock */
+.agent--dark,
+.case-sheet {
+  --bg:          var(--void);
+  --fg:          #EDEDE6;
+  --fg-body:     rgba(237, 237, 230, 0.84);
+  --fg-dim:      rgba(237, 237, 230, 0.62);
+  --line:        rgba(237, 237, 230, 0.14);
+  --line-strong: rgba(237, 237, 230, 0.48);
+  --accent-ink:  var(--accent);           /* accent may be used as text */
+  --hatch:       var(--accent);
+}
+
+.agent--paper {
+  --bg:          var(--paper);
+  --fg:          #0A0A0A;
+  --fg-body:     #0A0A0A;
+  --fg-dim:      rgba(10, 10, 10, 0.68);
+  --line:        rgba(10, 10, 10, 0.14);
+  --line-strong: rgba(10, 10, 10, 0.55);
+  --accent-ink:  #0A0A0A;                 /* never acid text on paper */
+  --hatch:       color-mix(in srgb, var(--accent) 70%, #0A0A0A);
+}
+
+
+/* ══ FACTION VARIANT: OBOL SQUAD ════════════════════════ */
+/* Set by ObolBase.astro on <html>.                      */
+/* Placed on the root so scrollbar vars inherit correctly. */
+[data-faction="obol"] {
+  --acid:      #FF6420;
+  --rule:      rgba(255, 100, 32, 0.22);
+  --rule-hard: rgba(255, 100, 32, 0.60);
+}
+
+/* ══ RESET & BASE ════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; }
+
+body {
+  background: var(--void);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--acid); color: var(--void); }
+
+/* Custom scrollbar — the page was built, not assembled */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--acid); }
+::-webkit-scrollbar-thumb:hover { background: #fff; }
+* { scrollbar-width: thin; scrollbar-color: var(--acid) var(--void); }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent, var(--acid));
+  outline-offset: 2px;
+}
+
+/* ══ SKIP LINK ═══════════════════════════════════════════ */
+.skip {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 999;
+  background: var(--acid);
+  color: var(--void);
+  padding: 0.4em 1em;
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.skip:focus { top: 1rem; }
+
+/* Hold the opening until the press is ready (Base has a 2.5 s fallback). */
+.js:not(.ready) :is(.kca-masthead, .dossier) { opacity: 0; }
+
+/* ══ LAYOUT ══════════════════════════════════════════════ */
+.kca-stage {
+  min-height: 100vh;
+  padding-left: var(--rail);
+}
+
+/* 12-column hairline grid: one gradient, 1px, 10% of the section ink.
+   Origin is the content box so content visually sits on the grid. */
+main,
+.agent,
+.case-sheet,
+.kca-masthead__meta {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--fg) 10%, transparent) 0 1px,
+    transparent 1px calc(100% / 12)
+  );
+  background-origin: content-box;
+}
+
+/* Dossier pages: <main> is only a landmark there, so it draws no grid. */
+.dossier-main { background: none; }
+
+/* ══ TYPOGRAPHIC UTILITIES ═══════════════════════════════ */
+.field-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.readout {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+}
+
+/* ══ CROP / REGISTRATION MARKS ═══════════════════════════
+   Pure CSS "+" marks: two 1px lines per corner, 8×8px,
+   drawn with background layers on a pseudo-element.        */
+.agent::after,
+.case-sheet::after,
+.agent__figure::after,
+.reg-marks::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  --cm: var(--accent, var(--acid));
+  background:
+    linear-gradient(var(--cm), var(--cm)) left 0 top 3px    / 8px 1px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) left 3px top 0    / 1px 8px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) right 0 top 3px   / 8px 1px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) right 3px top 0   / 1px 8px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) left 0 bottom 3px / 8px 1px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) left 3px bottom 0 / 1px 8px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) right 0 bottom 3px/ 8px 1px no-repeat,
+    linear-gradient(var(--cm), var(--cm)) right 3px bottom 0/ 1px 8px no-repeat;
+}
+
+.agent::after,
+.case-sheet::after { inset: 0.6rem; z-index: 0; }
+
+/* Paper sections: marks in ink so pale accents stay visible */
+.agent--paper::after { --cm: #0A0A0A; }
+
+.reg-marks { position: relative; }
+.reg-marks::after { inset: 0.45rem; --cm: var(--void); }
+
+/* ══ HAZARD HATCHING ═════════════════════════════════════ */
+.check-rule {
+  height: 10px;
+  flex-shrink: 0;
+  background:
+    repeating-linear-gradient(45deg, var(--acid) 0, var(--acid) 2px, transparent 2px, transparent 10px)
+    var(--void);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ══ DESIGNATION BADGE ═══════════════════════════════════ */
+.desig-badge {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.desig-badge__no {
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  color: var(--accent-ink, var(--accent, var(--acid)));
+  border: 2px solid var(--accent, var(--acid));
+  padding: 0.12em 0.45em 0.06em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.agent--paper .desig-badge__no {
+  background: var(--accent);
+  color: #0A0A0A;
+  border-color: #0A0A0A;
+}
+
+.desig-badge__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.desig-badge__label {
+  font-family: var(--stencil);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+  line-height: 1;
+}
+
+.desig-badge__state {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+/* ══ REDACTION ═══════════════════════════════════════════
+   The bar is a background in the text's own colour, so covered words vanish into it and long
+   ones wrap. --cover runs 0 (readable, the default) to 1 (blacked out); press.js moves it. */
+.redact {
+  --cover: 0;
+  color: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  background: linear-gradient(currentColor, currentColor) left center / calc(var(--cover) * 100%) 100% no-repeat;
+  text-decoration: underline 1px color-mix(in srgb, var(--accent, var(--acid)) 80%, var(--fg));
+  text-underline-offset: 0.3em;
+  cursor: help;
+}
+.redact::selection { background: transparent; }
+
+/* ══ MASTHEAD ════════════════════════════════════════════ */
+.kca-masthead {
+  --accent: var(--acid);
+  position: relative;
+  background: var(--void);
+  color: var(--fg);
+  padding-right: 1.75rem;              /* room for the vertical label */
+}
+
+/* Classification header row */
+.kca-masthead__classbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  padding: 0.5rem var(--gutter);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--line);
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.15em 0.5em;
+  border: 1px solid var(--acid);
+  color: var(--acid);
+  line-height: 1.3;
+}
+.chip--solid {
+  background: var(--acid);
+  color: var(--void);
+  font-weight: 500;
+}
+
+.kca-masthead__classbar-fill {
+  flex: 1 1 3rem;
+  min-width: 3rem;
+  height: 8px;
+  background: repeating-linear-gradient(45deg, var(--acid) 0, var(--acid) 2px, transparent 2px, transparent 10px);
+}
+
+/* Acid band */
+.kca-masthead__band {
+  background: var(--acid);
+  color: var(--void);
+  padding: 1.1rem var(--gutter) 1rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.kca-masthead__title {
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(2.4rem, 7.5vw, 6.5rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 0.84;
+  flex: 1;
+}
+
+.kca-masthead__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  align-self: stretch;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.kca-masthead__barcode {
+  display: block;
+  width: clamp(110px, 16vw, 180px);
+  height: 40px;
+}
+
+.kca-masthead__abbrev {
+  font-family: var(--stencil);
+  font-weight: 800;
+  font-size: clamp(0.9rem, 2vw, 1.6rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Vertical rotated label along the right edge */
+.kca-masthead__vlabel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--acid);
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Meta table */
+.kca-masthead__meta {
+  --fg: #EDEDE6;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem 0;
+  padding: 1.25rem var(--gutter);
+  position: relative;
+  border-bottom: 1px solid var(--fg);  /* thin ruled line below the table */
+}
+
+.kca-masthead__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.9rem 0.7rem;
+  border-left: 1px solid var(--line-strong);
+}
+
+.kca-masthead__meta-val {
+  font-family: var(--stencil);
+  font-weight: 800;
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fg);
+  line-height: 1;
+}
+
+/* ══ AGENT SECTIONS ══════════════════════════════════════ */
+.agent {
+  position: relative;
+  overflow: hidden;
+  color: var(--fg);
+  padding: 2rem var(--gutter) 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+  grid-template-rows: auto auto auto auto auto auto 1fr;
+  grid-template-areas:
+    "chrome chrome"
+    "head   num"
+    "name   name"
+    "role   fig"
+    "note   fig"
+    "body   fig"
+    "quote  fig";
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  border-top: 1px solid var(--line-strong);
+}
+
+/* Microtype chrome / status bar (also used on the roster) */
+.agent__chrome {
+  grid-area: chrome;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  border-top: 2px solid var(--fg);
+  border-bottom: 1px solid var(--line-strong);
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.agent__chrome > span {
+  padding: 0.35rem 0.8rem;
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+}
+.agent__chrome > span:first-child {
+  padding-left: 0;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.agent__chrome-hatch {
+  flex: 1 1 4rem;
+  min-width: 2rem;
+  background: repeating-linear-gradient(45deg, var(--hatch, var(--accent)) 0, var(--hatch, var(--accent)) 2px, transparent 2px, transparent 10px);
+}
+
+.agent__chrome > .agent__chrome-page {
+  border-right: none;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+.agent__head {
+  grid-area: head;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.agent__codes {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  line-height: 1.8;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--line-strong);
+  flex-shrink: 0;
+}
+
+/* Boxed numeral — solid accent tab on the right edge */
+.agent__index-num {
+  grid-area: num;
+  justify-self: end;
+  align-self: start;
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(4rem, 8vw, 8rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  border: 3px solid var(--accent);
+  padding: 0.08em 0.1em 0.05em;
+  position: relative;
+  z-index: 1;
+}
+
+.agent--paper .agent__index-num {
+  background: var(--accent);
+  color: #0A0A0A;
+  border-color: #0A0A0A;
+}
+
+/* Giant name — bleeds off the right edge */
+.agent__name {
+  grid-area: name;
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(14vw, 18vw, 22rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 0.8;
+  white-space: nowrap;
+  color: var(--fg);
+  margin: 0.15em 0 0 -0.05em;
+  position: relative;
+  z-index: 1;
+}
+
+/* Long / compound names: same size, two lines */
+.agent__name--long {
+  white-space: normal;
+}
+
+.agent--held .agent__name {
+  --fg: color-mix(in srgb, var(--accent) 30%, var(--bg));
+  color: var(--fg);
+}
+
+.namelink {
+  display: block;
+  transition: color 0.15s, background 0.15s;
+}
+.agent--dark .namelink:hover {
+  background: var(--accent);
+  color: var(--void);
+}
+.agent--paper .namelink:hover {
+  background: var(--accent);
+  color: var(--void);
+}
+
+.agent__role {
+  grid-area: role;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line-strong);
+  align-self: start;
+  position: relative;
+  z-index: 1;
+}
+
+/* Director "held" block */
+.agent__held-note {
+  grid-area: note;
+  justify-self: start;
+  align-self: start;
+  display: inline-flex;
+  align-items: stretch;
+  margin-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--void);
+  border: 1px solid var(--accent);
+  position: relative;
+  z-index: 1;
+}
+.agent__held-note::before {
+  content: '';
+  width: 2.5rem;
+  margin-right: 0.75rem;
+  border-right: 1px solid var(--accent);
+  background: repeating-linear-gradient(45deg, var(--accent) 0, var(--accent) 2px, transparent 2px, transparent 10px);
+}
+.agent__held-note { padding: 0 0.85rem 0 0; line-height: 2.2; }
+
+/* ── Portrait column ─────────────────────────────────────── */
+.agent__figure {
+  grid-area: fig;
+  position: relative;
+  isolation: isolate;
+  height: clamp(22rem, 62vh, 38rem);
+  margin-top: 1rem;
+  align-self: start;
+  border: 1px solid var(--line-strong);
+}
+
+.agent__figure::after { inset: -5px; z-index: 4; }
+.agent--paper .agent__figure::after { --cm: #0A0A0A; }
+
+/* Halftone: accent dots, 6px cell, ~14% */
+.agent__halftone {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--accent) 1.5px, transparent 1.7px);
+  background-size: 6px 6px;
+  opacity: 0.14;
+  z-index: 0;
+}
+
+/* Flat accent slab, bottom 55% */
+.agent__slab {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 55%;
+  background: var(--accent);
+  z-index: 1;
+}
+
+/* Hazard-hatched block for the withheld Director */
+.agent--held .agent__figure {
+  background: repeating-linear-gradient(45deg, var(--accent) 0, var(--accent) 2px, transparent 2px, transparent 10px);
+}
+.agent--held .agent__slab { background: var(--void); border-top: 2px solid var(--accent); }
+
+.agent__target {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 72%;
+  max-width: 26rem;
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: var(--fg);
+  opacity: 0.22;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.agent__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  mix-blend-mode: luminosity;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.agent__figcap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.55rem;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ── Bio + stats ─────────────────────────────────────────── */
+.agent__grid {
+  grid-area: body;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem 2.5rem;
+  margin-top: 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.agent__grid > .agent__words { flex: 999 1 24rem; min-width: 0; }
+
+.agent__bio {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--fg-body);
+  max-width: 62ch;
+}
+
+.agent__bio--note {
+  margin-top: 1.25rem;
+  color: var(--fg-dim);
+}
+
+.agent__quote {
+  grid-area: quote;
+  align-self: start;
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--accent-ink, var(--accent, var(--acid)));
+  line-height: 1;
+  border-left: 10px solid var(--accent, var(--acid));
+  padding-left: 1.25rem;
+  margin-top: 2.5rem;
+  max-width: 24ch;
+  position: relative;
+  z-index: 1;
+}
+
+.agent--paper .agent__quote { border-left-color: #0A0A0A; }
+.agent--paper .agent__quote::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 0;
+  width: 10px;
+  height: 45%;
+  background: var(--accent);
+}
+
+/* ══ PLOT / STATS ════════════════════════════════════════ */
+.plot {
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  border-top: 2px solid var(--fg);
+}
+
+.agent .plot { flex: 1 1 13rem; max-width: 28rem; }
+
+.plot__row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+
+.plot__row:last-child { border-bottom: 1px solid var(--line-strong); }
+
+.plot__val {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg);
+  line-height: 1.4;
+}
+
+.plot__val--meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+}
+
+/* Segmented meter: 10 cells */
+.meter {
+  display: inline-grid;
+  grid-template-columns: repeat(10, 8px);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.meter i {
+  display: block;
+  height: 16px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.meter i.on { background: var(--accent); }
+
+.agent--paper .meter i {
+  outline: 1px solid rgba(10, 10, 10, 0.4);
+  outline-offset: -1px;
+}
+
+.meter--unknown i {
+  background: repeating-linear-gradient(45deg, var(--accent) 0, var(--accent) 1px, transparent 1px, transparent 4px);
+}
+
+/* ══ PRINT WIPE (section entry) ══════════════════════════ */
+.agent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: clamp(8rem, 42%, 28rem);
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+
+.agent[data-print]::before {
+  animation:
+    kca-print 220ms steps(8, end) both,
+    kca-print-out 1ms linear 220ms both;
+}
+
+@keyframes kca-print {
+  from { opacity: 1; clip-path: inset(0 100% 0 0); }
+  to   { opacity: 1; clip-path: inset(0 0% 0 0); }
+}
+@keyframes kca-print-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* ══ CASE SHEET (roster table) ═══════════════════════════ */
+.case-sheet {
+  --accent: var(--acid);
+  position: relative;
+  color: var(--fg);
+  padding: 2rem var(--gutter) 3.5rem;
+  border-top: 2px solid var(--accent);
+}
+
+.case-sheet__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.case-sheet__title {
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 0.85;
+}
+
+.case-sheet__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  z-index: 1;
+}
+
+.case-sheet__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.case-sheet__table th,
+.case-sheet__table td {
+  border: 1px solid var(--accent);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.case-sheet__table thead th {
+  background: var(--void);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.case-sheet__table tbody td {
+  background: var(--void);
+  letter-spacing: 0.04em;
+}
+
+.case-sheet__table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--accent) 5%, var(--void));
+}
+
+.sheet__desig {
+  font-family: var(--stencil);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.sheet__name {
+  font-family: var(--stencil);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+a.sheet__name:hover {
+  background: var(--accent);
+  color: var(--void);
+}
+
+.sheet__status {
+  display: inline-block;
+  padding: 0.2em 0.55em;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--void);
+  line-height: 1.3;
+}
+
+.sheet__status--redacted {
+  background: var(--alert);
+  color: var(--void);
+}
+
+/* ══ RAIL NAV ═══════════════════════════════════════════ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0 1.5rem;
+  background: var(--void);
+  border-right: 1px solid var(--line-strong);
+  overflow-y: auto;
+  z-index: 10;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rail__progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  transform: scaleY(0);
+  transform-origin: top left;
+  background: var(--acid);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.rail__label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  padding: 0 1rem 0.75rem 1.1rem;
+  border-bottom: 2px solid var(--fg);
+}
+
+.rail__cue {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 1rem 0.55rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.rail__mark { position: absolute; left: 0; top: 0; background: var(--acid); }
+.rail__cue { position: relative; z-index: 1; }
+.rail__cue:hover { background: color-mix(in srgb, var(--acid) 14%, transparent); }
+
+.rail__cue[aria-current="true"] { background: var(--acid); }
+.railed .rail__cue[aria-current="true"] { background: none; }
+.rail__cue[aria-current="true"] .rail__no,
+.rail__cue[aria-current="true"] .rail__name { color: var(--void); }
+
+.rail__no {
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+  text-transform: uppercase;
+  line-height: 0.9;
+}
+
+.rail__name {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+/* ══ DOSSIER PAGE ════════════════════════════════════════ */
+.dossier {
+  min-height: 100vh;
+  padding: 2.5rem var(--gutter) 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.dossier__back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.backlink {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.backlink:hover { color: var(--acid); }
+
+.dossier__head {
+  position: relative;
+  z-index: 1;
+  border-top: 2px solid var(--accent, var(--acid));
+  padding-top: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.dossier__name {
+  font-family: var(--stencil);
+  font-weight: 900;
+  font-size: clamp(4rem, 11vw, 10rem);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  line-height: 0.86;
+  margin-top: 1rem;
+  color: #fff;
+}
+
+/* Long / compound dossier names */
+.dossier__name--long {
+  font-size: clamp(2.5rem, 8vw, 7rem);
+  white-space: normal;
+}
+
+.dossier__name--held {
+  color: var(--accent);
+  font-size: clamp(3rem, 9vw, 8rem);
+}
+
+.dossier__grid {
+  display: grid;
+  gap: 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* The portrait stands beside the file, never behind its text. */
+.dossier .agent__figure { margin: 0 0 2rem; }
+.agent__figure--held { background: repeating-linear-gradient(45deg, var(--accent) 0, var(--accent) 2px, transparent 2px, transparent 10px); }
+.agent__figure--held .agent__slab { background: var(--void); border-top: 2px solid var(--accent); }
+@media (min-width: 961px) {
+  .dossier {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "back back" "head fig" "grid fig" "step step";
+    column-gap: clamp(2rem, 4vw, 4rem);
+  }
+  .dossier__back { grid-area: back; }
+  .dossier__head { grid-area: head; }
+  .dossier__grid { grid-area: grid; align-content: start; }
+  .dossier__step { grid-area: step; }
+  .dossier .agent__figure { grid-area: fig; position: sticky; top: 2rem; height: min(78vh, 46rem); }
+}
+
+.dossier .agent__role { margin-top: 0.75rem; }
+.dossier .agent__held-note { display: inline-flex; }
+
+.dossier__step {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--line-strong);
+  padding-top: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.step--next { text-align: right; }
+
+.step__name {
+  font-family: var(--stencil);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.step:hover .step__name { color: var(--acid); }
+
+/* ══ FOOTER ══════════════════════════════════════════════ */
+.foot {
+  padding: 1.25rem var(--gutter);
+  background: var(--acid);
+  color: var(--void);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.foot .field-label { color: var(--void); }
+
+/* ══ RESPONSIVE ══════════════════════════════════════════ */
+@media (max-width: 960px) {
+  .agent {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    grid-template-areas:
+      "chrome chrome"
+      "head   num"
+      "name   name"
+      "role   role"
+      "note   note"
+      "fig    fig"
+      "body   body"
+      "quote  quote";
+  }
+
+  .agent__figure {
+    height: clamp(16rem, 70vw, 28rem);
+    margin-top: 1.5rem;
+  }
+
+  .agent__index-num { font-size: clamp(3rem, 12vw, 5rem); }
+}
+
+@media (max-width: 720px) {
+  .dossier__grid { grid-template-columns: 1fr; }
+  .kca-masthead__band { flex-direction: column; align-items: flex-start; }
+  .kca-masthead__aside { align-items: flex-start; flex-direction: row; align-self: auto; }
+}
+
+@media (max-width: 680px) {
+  .kca-stage { padding-left: 0; }
+  .kca-stage:has(.rail) { padding-bottom: 3rem; }
+  .kca-masthead__meta { grid-template-columns: 1fr 1fr; }
+
+  .rail {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 3rem;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .rail__progress {
+    top: 0;
+    left: 0;
+    width: 100%;
+    transform: scaleX(0);
+    height: 2px;
+  }
+
+  .rail__label { display: none; }
+
+  .rail__cue {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.75rem;
+    border-bottom: none;
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rail__no { font-size: 1rem; }
+  .rail__name { display: none; }
+  .rail__label + .rail__cue .rail__no { display: none; }   /* two cues are numbered 00 */
+  .rail__label + .rail__cue .rail__name { display: block; }
+
+  .agent__chrome-hatch { display: none; }
+}
+
+/* ══ BETWEEN PAGES ═══════════════════════════════════════
+   press.js draws the wipe itself, so the browser's own cross-fade stays out of it. */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+
+.sheetwipe { position: fixed; inset: 0; z-index: 9000; overflow: hidden; display: grid; grid-template-rows: repeat(7, 1fr); }
+.sheetwipe i { background: var(--accent); margin-bottom: -1px; transform-origin: left; }
+.sheetwipe b {
+  position: absolute; left: 7vw; top: 40%;
+  font-family: var(--stencil); font-weight: 900; letter-spacing: 0.01em; line-height: 0.86;
+  text-transform: uppercase; white-space: nowrap; color: var(--void);
+}
+
+/* ══ KCA TERMINAL ════════════════════════════════════════ */
+#kca-terminal {
+  position: fixed; inset: 0; z-index: 10000; overflow: hidden;
+  padding: max(8vh, 2rem) clamp(1.25rem, 5vw, 4rem);
+  background: repeating-linear-gradient(transparent 0 2px, #0003 2px 3px), #0a0a0a;
+  color: color-mix(in srgb, var(--acid) calc(var(--glow, 1) * 100%), #0a0a0a);
+  font: 700 clamp(0.95rem, 1.5vw, 1.15rem)/1.65 var(--stencil);
+  letter-spacing: 0.05em; text-transform: uppercase; white-space: pre-wrap;
+}
+.kbt-title { font-size: 1.5em; }
+.kbt-dim, .kbt-box-sub { color: #97b84a; }
+.kbt-gap { margin-top: 1.2em; }
+.kbt-rule { height: 1px; margin: 0.9em 0; background: var(--acid); transform-origin: left; }
+.kbt-box { border: 2px solid var(--acid); padding: 0.6em 1.25em 0.8em; margin-top: 1em; max-width: 34em; }
+.kbt-box-head { font-size: 1.6em; }
+
+/* ══ ROSTER FILE CARD ════════════════════════════════════ */
+.filecard { position: fixed; left: 0; top: 0; z-index: 50; width: 200px; height: 260px; opacity: 0; overflow: hidden; pointer-events: none; background: var(--paper); border: 2px solid var(--void); }
+.filecard i { position: absolute; inset: 40% 0 0; background: var(--accent); transform-origin: bottom; }
+.filecard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.filecard--held { background: repeating-linear-gradient(45deg, var(--accent) 0 2px, var(--void) 2px 10px); }
+.filecard--held :is(img, i) { visibility: hidden; }
+
+/* ══ REDUCED MOTION ══════════════════════════════════════
+   press.js skips every entrance; the page is simply finished. */
+@media (prefers-reduced-motion: reduce) {
+  .agent::before { display: none; }
+  .namelink { transition: none; }
+}
+
+/* Agent pages have no rail, so they use the full width. */
+.kca-stage:has(.dossier) { padding-left: 0; }
+
+/* The Director's name: one solid block, no taller than its line. */
+:is(.agent__name, .dossier__name) .redact { display: inline-block; line-height: 0.86; padding: 0.02em 0.06em 0.13em; text-decoration: none; }

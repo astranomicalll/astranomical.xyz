@@ -287,3 +287,9 @@ Two systems coexist. Section content uses a CSS `fadeUp` keyframe (28px rise, 0.
 - **Motion says what the cue says.** Letters are cut from the floor up, timecodes run on from the previous cue, faders rise to 100 %. A held cue takes a little light and loses it.
 - **Never blank.** Without JavaScript or with reduced motion, every page shows its finished state.
 - **Text stays readable in every cue.** Labels no smaller than 0.7rem (0.6rem in the phone rail), body about 0.9rem and up.
+
+### KCA and Obol (`src/scripts/press.js`)
+
+- **A printing press.** Sections wipe on in hard steps, names are printed left to right, and the wipe between pages carries the agent's name to its place on the next page.
+- **Black bars always give way.** They lift as the reader reaches them, and touching one flips it. Only the Director's `[REDACTED]` fields stay covered.
+- **The KCA terminal plays once per visit** and any click, key or scroll skips it.

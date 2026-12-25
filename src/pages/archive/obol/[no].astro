@@ -1,0 +1,143 @@
+---
+import PressBase from '../../../layouts/PressBase.astro';
+import { roster } from '../../../data/obol-agents.js';
+
+export function getStaticPaths() {
+  return roster.map((a) => ({ params: { no: String(a.no) }, props: { agent: a } }));
+}
+
+const { agent: a } = Astro.props;
+
+const title = `${a.designation} · ${a.name} — NEDF Obol Squad Field Record`;
+const description = `${a.name}, ${a.role}. ${a.element} element. Clearance: ${a.clearance}. NEDF Obol Squad.`;
+
+const image = a.image ?? undefined;
+const imageAlt = `${a.name}, ${a.role}. NEDF Obol Squad.`;
+---
+
+<PressBase faction="obol" roster={roster} title={title} description={description} image={image} imageAlt={imageAlt}>
+
+  <main class="dossier-main">
+    <article
+      class="dossier"
+      id="agent-stack"
+      data-cue-hold={String(a.no)}
+      style={`--accent: ${a.accent}`}
+    >
+
+      <!-- Back nav -->
+      <nav class="dossier__back" aria-label="Breadcrumb">
+        <a class="backlink" href="/archive/obol/#obol-roster">
+          <span aria-hidden="true">&larr;</span> Active roster
+        </a>
+        <p class="readout">{a.state} &middot; {a.element}</p>
+      </nav>
+
+      <!-- Dossier header -->
+      <header class="dossier__head">
+        <div class="desig-badge">
+          <span class="desig-badge__no">{a.designation}</span>
+          <div class="desig-badge__detail">
+            <span class="desig-badge__label">{a.role}</span>
+            <span class="desig-badge__state">{a.state} &middot; {a.element}</span>
+          </div>
+        </div>
+
+        <h1
+          class={`dossier__name${a.name.length > 11 ? ' dossier__name--long' : ''}`}
+        >
+          {a.name}
+        </h1>
+
+        <p class="agent__role">{a.role}</p>
+      </header>
+
+      <div class={`agent__figure${a.held ? ' agent__figure--held' : ''}`} aria-hidden="true">
+        <div class="agent__halftone"></div>
+        <div class="agent__slab"></div>
+        <svg class="agent__target" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+          <circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="32"/><circle cx="100" cy="100" r="10"/>
+          <line x1="100" y1="2" x2="100" y2="198" stroke-width="0.5"/><line x1="2" y1="100" x2="198" y2="100" stroke-width="0.5"/>
+        </svg>
+        {a.image && <img class="agent__art" src={a.image} alt="" decoding="async" />}
+      </div>
+
+      <!-- Bio + stats -->
+      <div class="dossier__grid">
+        <div class="dossier__col">
+          <p class="agent__bio" set:html={a.bioHtml} />
+          {a.note && (
+            <p class="agent__bio agent__bio--note" set:html={a.noteHtml ?? a.note} />
+          )}
+          {a.quote && (
+            <p class="agent__quote">{a.quote}</p>
+          )}
+        </div>
+
+        <aside class="dossier__col">
+          <dl class="plot">
+            <div class="plot__row">
+              <dt class="field-label">Elem</dt>
+              <dd class="plot__val">{a.element}</dd>
+            </div>
+            <div class="plot__row">
+              <dt class="field-label">Rating</dt>
+              <dd class="plot__val">{a.threat}</dd>
+            </div>
+            <div class="plot__row">
+              <dt class="field-label">Clr</dt>
+              <dd class="plot__val">{a.clearance}</dd>
+            </div>
+            <div class="plot__row">
+              <dt class="field-label">Spec</dt>
+              <dd class="plot__val">{a.specialty}</dd>
+            </div>
+            <div class="plot__row">
+              <dt class="field-label">Status</dt>
+              <dd class="plot__val">{a.status}</dd>
+            </div>
+            <div class="plot__row">
+              <dt class="field-label">Channel</dt>
+              <dd class="plot__val">100 %</dd>
+            </div>
+          </dl>
+
+        </aside>
+      </div>
+
+      <!-- Prev / Next navigation -->
+      <nav class="dossier__step" aria-label="Adjacent records">
+        {
+          a.prev ? (
+            <a class="step step--prev" href={`/archive/obol/${a.prev.no}/`}>
+              <span class="field-label">Previous</span>
+              <span class="step__name">
+                {a.prev.designation} &nbsp; {a.prev.name}
+              </span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          a.next ? (
+            <a class="step step--next" href={`/archive/obol/${a.next.no}/`}>
+              <span class="field-label">Next</span>
+              <span class="step__name">
+                {a.next.designation} &nbsp; {a.next.name}
+              </span>
+            </a>
+          ) : (
+            <a class="step step--next" href="/archive/obol/#obol-roster">
+              <span class="field-label">Squad at full</span>
+              <span class="step__name">Active roster</span>
+            </a>
+          )
+        }
+      </nav>
+
+    </article>
+  </main>
+
+</PressBase>
+
