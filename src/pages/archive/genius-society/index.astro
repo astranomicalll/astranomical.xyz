@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { cues } from '../data/cues.js';
+import Base from '../../../layouts/Base.astro';
+import { cues } from '../../../data/cues.js';
 
 const title = 'Genius Society — Restricted Archive';
 const description =
@@ -61,7 +61,7 @@ const description =
             <h2 class="cue__name reveal" id={`name-${m.id}`}>
               <a
                 class="namelink"
-                href={`/cue/${m.no}/`}
+                href={`/archive/genius-society/cue/${m.no}/`}
                 transition:name={`cue-name-${m.no}`}
               >
                 {m.name}
@@ -144,7 +144,7 @@ const description =
                 <tr>
                   <td class="sheet__no">{m.no}</td>
                   <td>
-                    <a class="sheet__name namelink" href={`/cue/${m.no}/`}>
+                    <a class="sheet__name namelink" href={`/archive/genius-society/cue/${m.no}/`}>
                       {m.name}
                     </a>
                   </td>
@@ -189,5 +189,5 @@ const description =
 </Base>
 
 <script>
-  import '../scripts/cyclorama.js';
+  import '../../../scripts/cyclorama.js';
 </script>

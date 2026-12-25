@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { cues } from '../data/cues.js';
+import Base from '../../../layouts/Base.astro';
+import { cues } from '../../../data/cues.js';
 ---
 
 <Base
@@ -9,7 +9,7 @@ import { cues } from '../data/cues.js';
 >
   <article class="dossier" data-cue-hold="00">
     <nav class="dossier__back" aria-label="Breadcrumb">
-      <a class="backlink" href="/"><span aria-hidden="true">&larr;</span> Blackout</a>
+      <a class="backlink" href="/archive/genius-society/"><span aria-hidden="true">&larr;</span> Blackout</a>
       <p class="readout readout--dim">Restricted archive</p>
     </nav>
 
@@ -32,7 +32,7 @@ import { cues } from '../data/cues.js';
           {
             cues.map((c) => (
               <li>
-                <a class="peers__link" href={`/cue/${c.no}/`}>
+                <a class="peers__link" href={`/archive/genius-society/cue/${c.no}/`}>
                   <span class="peers__no">{c.no}</span>
                   <span>{c.name}</span>
                 </a>
@@ -45,7 +45,7 @@ import { cues } from '../data/cues.js';
 
     <nav class="dossier__step" aria-label="Return">
       <span></span>
-      <a class="step step--next" href="/">
+      <a class="step step--next" href="/archive/genius-society/">
         <span class="field-label">Return to</span>
         <span class="step__name">Cue 00</span>
       </a>

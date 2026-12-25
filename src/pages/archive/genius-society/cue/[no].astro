@@ -1,6 +1,6 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { cues } from '../../data/cues.js';
+import Base from '../../../../layouts/Base.astro';
+import { cues } from '../../../../data/cues.js';
 
 export function getStaticPaths() {
   return cues.map((cue) => ({ params: { no: String(cue.no) }, props: { cue } }));
@@ -17,7 +17,7 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
 <Base title={title} description={description}>
   <article class="dossier" data-cue-hold={String(cue.no)}>
     <nav class="dossier__back" aria-label="Breadcrumb">
-      <a class="backlink" href="/#cue-day">
+      <a class="backlink" href="/archive/genius-society/#cue-day">
         <span aria-hidden="true">&larr;</span> Cue sheet
       </a>
       <p class="readout readout--dim">{cue.path}</p>
@@ -95,7 +95,7 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
               <ul class="peers__list">
                 {cue.peers.map((p) => (
                   <li>
-                    <a class="peers__link" href={`/cue/${p.no}/`}>
+                    <a class="peers__link" href={`/archive/genius-society/cue/${p.no}/`}>
                       <span class="peers__no">{p.no}</span>
                       <span>{p.name}</span>
                     </a>
@@ -111,7 +111,7 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
     <nav class="dossier__step" aria-label="Adjacent cues">
       {
         cue.prev ? (
-          <a class="step step--prev" href={`/cue/${cue.prev.no}/`}>
+          <a class="step step--prev" href={`/archive/genius-society/cue/${cue.prev.no}/`}>
             <span class="field-label">Previous cue</span>
             <span class="step__name">
               {cue.prev.no} &nbsp; {cue.prev.name}
@@ -123,14 +123,14 @@ const description = `${cue.name}, ${cue.role}. ${cue.path}. Standing: ${cue.stat
       }
       {
         cue.next ? (
-          <a class="step step--next" href={`/cue/${cue.next.no}/`}>
+          <a class="step step--next" href={`/archive/genius-society/cue/${cue.next.no}/`}>
             <span class="field-label">Next cue</span>
             <span class="step__name">
               {cue.next.no} &nbsp; {cue.next.name}
             </span>
           </a>
         ) : (
-          <a class="step step--next" href="/#cue-day">
+          <a class="step step--next" href="/archive/genius-society/#cue-day">
             <span class="field-label">House at full</span>
             <span class="step__name">Cue sheet</span>
           </a>
