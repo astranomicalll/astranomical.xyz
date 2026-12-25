@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "anybody",
+        "files": [
+          "src/pages/archive/index.astro"
+        ],
+        "createdAt": "2026-12-25T19:36:56.259Z",
+        "reason": "Claude's choice, not user confirmed: the archive list shares the MCU draft game's look, and these are the game's own fonts"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "albert sans",
+        "files": [
+          "src/pages/archive/index.astro"
+        ],
+        "createdAt": "2026-12-25T19:36:56.412Z",
+        "reason": "Claude's choice, not user confirmed: the archive list shares the MCU draft game's look, and these are the game's own fonts"
+      }
+    ]
+  }
+}
