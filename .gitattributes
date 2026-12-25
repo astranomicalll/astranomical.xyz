@@ -1,0 +1,3 @@
+# The security policy pins exact bytes, so never convert these.
+public/index.html -text
+*.bin binary
